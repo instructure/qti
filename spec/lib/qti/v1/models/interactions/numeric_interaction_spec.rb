@@ -45,6 +45,26 @@ describe Qti::V1::Models::Interactions::NumericInteraction do
     end
   end
 
+  context 'exact match without a margin' do
+    let(:xml_file_name) { 'numeric_exact_match_no_margin.xml' }
+
+    context 'the first item, a plain varequal inside an or' do
+      let(:loaded_class) { described_class.new(assessment_item_refs.first, test_object) }
+
+      include_examples 'scoring_data_structs', type: %w[exactResponse], value: %w[0.0]
+    end
+
+    context 'the second item, a plain varequal next to a margin of error answer' do
+      let(:loaded_class) { described_class.new(assessment_item_refs[1], test_object) }
+
+      include_examples(
+        'scoring_data_structs',
+        type: %w[exactResponse marginOfError],
+        value: %w[42 7.5]
+      )
+    end
+  end
+
   context 'margin error' do
     let(:xml_file_name) { 'numeric_margin_error.xml' }
     context 'the first item in numeric_margin_error.xml' do

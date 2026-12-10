@@ -22,6 +22,12 @@ module Qti
           def gt_node
             @_gt_node ||= @node.at_xpath('.//xmlns:vargt')
           end
+
+          # The condition may wrap the varequal in an or, but holds nothing else
+          def equal_only?
+            conditions = @node.xpath('./xmlns:conditionvar//*[not(self::xmlns:or)]')
+            conditions.size == 1 && conditions.first.name == 'varequal'
+          end
         end
       end
     end

@@ -3,6 +3,8 @@ module Qti
     module Models
       module Numerics
         class ExactMatch < ScoringBase
+          PLAIN_EQUAL_ATTRIBUTES = %w[respident index case].freeze
+
           def scoring_data
             return unless valid?
             Struct.new(
@@ -19,11 +21,19 @@ module Qti
           private
 
           def valid?
-            node_complete? && content_consistent?
+            return false unless equal_node
+
+            plain_equal_only? || (node_complete? && content_consistent?)
+          end
+
+          # A plain varequal on its own is an exact answer with a margin of 0. Anything
+          # else that bounds or qualifies it is left unmatched rather than guessed.
+          def plain_equal_only?
+            @scoring_node.equal_only? && (equal_node.attributes.keys - PLAIN_EQUAL_ATTRIBUTES).empty?
           end
 
           def node_complete?
-            (equal_node && gte_node && lte_node).present?
+            (gte_node && lte_node).present?
           end
 
           def content_consistent?

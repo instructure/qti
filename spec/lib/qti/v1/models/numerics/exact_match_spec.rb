@@ -27,9 +27,12 @@ describe Qti::V1::Models::Numerics::ExactMatch do
       double(
         equal_node: equal_node,
         gte_node: gte_node,
-        lte_node: lte_node
+        lte_node: lte_node,
+        equal_only?: equal_only
       )
     end
+
+    let(:equal_only) { false }
 
     subject { described_class.new(scoring_node) }
 
@@ -53,6 +56,19 @@ describe Qti::V1::Models::Numerics::ExactMatch do
         it 'returns nil' do
           expect(subject.scoring_data).to be_nil
         end
+      end
+    end
+
+    context 'plain equal_node only' do
+      let(:gte_node) { nil }
+      let(:lte_node) { nil }
+      let(:equal_only) { true }
+
+      it 'returns an exact response with the value of equal_node' do
+        ret_val = subject.scoring_data
+        expect(ret_val.id).to eq('response1')
+        expect(ret_val.type).to eq('exactResponse')
+        expect(ret_val.value).to eq('1234')
       end
     end
 
